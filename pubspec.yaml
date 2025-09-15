@@ -1,0 +1,33 @@
+name: flutter_app
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Commonly used packages
+  intl: ^0.18.1           # Date formatting
+  provider: ^6.1.2        # State management
+  cached_network_image: ^3.3.1 # Efficient image loading
+  flutter_svg: ^2.0.10    # SVG image support
+  url_launcher: ^6.2.6    # Open URLs
+  shared_preferences: ^2.2.3 # Local storage
+  cupertino_icons: ^1.0.6 # iOS style icons
+  animations: ^2.0.11     # Prebuilt animations
+  badges: ^3.1.2          # Notification badges
+  fluttertoast: ^8.2.4    # Toast messages
+  image_picker: ^1.1.1    # Image selection
+  http: ^1.2.1            # HTTP requests
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
