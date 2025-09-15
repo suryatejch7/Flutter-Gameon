@@ -21,7 +21,7 @@ class ProfileOptionTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.03),
+                color: Colors.black.withAlpha((0.03 * 255).toInt()),
                 blurRadius: 2,
                 offset: const Offset(0, 1),
               ),

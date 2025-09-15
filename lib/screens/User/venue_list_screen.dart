@@ -10,85 +10,57 @@ class VenueListScreen extends StatefulWidget {
 }
 
 class _VenueListScreenState extends State<VenueListScreen> {
-  bool _showFilterModal = false;
-  String filterRadius = '5 km';
-  String filterType = 'Book'; // or 'Join'
+  // Filter state
+  String filterRadius = '3 km';
+  String filterType = 'Book';
+  DateTime? singleDate;
+  DateTimeRange? dateRange;
+  bool isRange = false;
+  List<String> selectedSports = [];
+  final List<String> sportsList = [
+    'Football', 'Cricket', 'Badminton', 'Tennis', 'Basketball', 'Volleyball', 'Table Tennis', 'Hockey', 'Other'
+  ];
+  final List<String> radiusOptions = ['3 km', '5 km', '10 km', '20 km', 'Within City'];
 
-  Widget _buildFilterModal(BuildContext context) {
-    return Positioned.fill(
-      child: GestureDetector(
-        onTap: () => setState(() => _showFilterModal = false),
-        child: Container(
-          color: Colors.black.withOpacity(0.25),
-          child: Center(
-            child: GestureDetector(
-              onTap: () {},
-              child: Container(
-                width: MediaQuery.of(context).size.width * 0.85,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Filters', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 18),
-                    const Text('Radius'),
-                    DropdownButton<String>(
-                      value: filterRadius,
-                      isExpanded: true,
-                      items: ['2 km', '5 km', '10 km', '20 km', 'Any']
-                          .map((r) => DropdownMenuItem(value: r, child: Text(r)))
-                          .toList(),
-                      onChanged: (val) => setState(() => filterRadius = val ?? '5 km'),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text('Type'),
-                    Row(
-                      children: [
-                        ChoiceChip(
-                          label: const Text('Book'),
-                          selected: filterType == 'Book',
-                          onSelected: (v) => setState(() => filterType = 'Book'),
-                        ),
-                        const SizedBox(width: 8),
-                        ChoiceChip(
-                          label: const Text('Join'),
-                          selected: filterType == 'Join',
-                          onSelected: (v) => setState(() => filterType = 'Join'),
-                        ),
-                      ],
-                    ),
-                    // Add more filters here as needed
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF047857),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        onPressed: () => setState(() => _showFilterModal = false),
-                        child: const Text('Apply Filters', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
   String search = '';
   String radius = '5 km';
   bool loading = true;
   List<Map<String, dynamic>> venues = [];
+
+  void _openFilterModal() async {
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+          child: VenueFilterModal(
+            initialRadius: filterRadius,
+            initialType: filterType,
+            initialSingleDate: singleDate,
+            initialDateRange: dateRange,
+            initialIsRange: isRange,
+            initialSports: List<String>.from(selectedSports),
+            sportsList: sportsList,
+            radiusOptions: radiusOptions,
+          ),
+        );
+      },
+    );
+    if (result != null) {
+      setState(() {
+        filterRadius = result['radius'] ?? '3 km';
+        filterType = result['type'] ?? 'Book';
+        singleDate = result['singleDate'];
+        dateRange = result['dateRange'];
+        isRange = result['isRange'] ?? false;
+        selectedSports = List<String>.from(result['sports'] ?? []);
+      });
+    }
+  }
 
   @override
   void initState() {
@@ -197,14 +169,14 @@ class _VenueListScreenState extends State<VenueListScreen> {
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                 child: Container(
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withAlpha((0.7 * 255).toInt()),
                   padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16, top: 16),
                   child: Row(
                     children: [
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.8),
+                            color: Colors.white.withAlpha((0.8 * 255).toInt()),
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
                               color: const Color(0xFFE5E7EB), // subtle light grey
@@ -225,7 +197,7 @@ class _VenueListScreenState extends State<VenueListScreen> {
                       const SizedBox(width: 12),
                       Container(
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.8),
+                          color: Colors.white.withAlpha((0.8 * 255).toInt()),
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
                             color: const Color(0xFFE5E7EB), // subtle light grey
@@ -241,7 +213,7 @@ class _VenueListScreenState extends State<VenueListScreen> {
                         ),
                         child: IconButton(
                           icon: const Icon(Icons.tune, color: Color(0xFF047857)),
-                          onPressed: () => setState(() => _showFilterModal = true),
+                          onPressed: _openFilterModal,
                         ),
                       ),
                     ],
@@ -250,10 +222,224 @@ class _VenueListScreenState extends State<VenueListScreen> {
               ),
             ),
           ),
-          if (_showFilterModal) _buildFilterModal(context),
+          // Modal is now handled by showModalBottomSheet
         ],
       ),
     );
-  // (Removed duplicate/dead code)
   }
+}
+
+class VenueFilterModal extends StatefulWidget {
+  final String initialRadius;
+  final String initialType;
+  final DateTime? initialSingleDate;
+  final DateTimeRange? initialDateRange;
+  final bool initialIsRange;
+  final List<String> initialSports;
+  final List<String> sportsList;
+  final List<String> radiusOptions;
+  const VenueFilterModal({
+    super.key,
+    required this.initialRadius,
+    required this.initialType,
+    required this.initialSingleDate,
+    required this.initialDateRange,
+    required this.initialIsRange,
+    required this.initialSports,
+    required this.sportsList,
+    required this.radiusOptions,
+  });
+
+  @override
+  State<VenueFilterModal> createState() => _VenueFilterModalState();
+}
+
+class _VenueFilterModalState extends State<VenueFilterModal> {
+  late String filterRadius;
+  late String filterType;
+  DateTime? singleDate;
+  DateTimeRange? dateRange;
+  late bool isRange;
+  late List<String> selectedSports;
+
+  @override
+  void initState() {
+    super.initState();
+    filterRadius = widget.initialRadius;
+    filterType = widget.initialType;
+    singleDate = widget.initialSingleDate;
+    dateRange = widget.initialDateRange;
+    isRange = widget.initialIsRange;
+    selectedSports = List<String>.from(widget.initialSports);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateTime.now();
+    final lastDate = today.add(const Duration(days: 15));
+    return DraggableScrollableSheet(
+      initialChildSize: 0.7,
+      minChildSize: 0.5,
+      maxChildSize: 0.95,
+      builder: (context, scrollController) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+          child: ListView(
+            controller: scrollController,
+            children: [
+              const Center(child: Text('Filters', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
+              const SizedBox(height: 18),
+              const Text('Radius'),
+              DropdownButton<String>(
+                value: filterRadius,
+                isExpanded: true,
+                items: widget.radiusOptions.map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
+                onChanged: (val) => setState(() => filterRadius = val ?? '3 km'),
+              ),
+              const SizedBox(height: 12),
+              const Text('Type'),
+              Row(
+                children: [
+                  ChoiceChip(
+                    label: const Text('Book'),
+                    selected: filterType == 'Book',
+                    onSelected: (v) => setState(() => filterType = 'Book'),
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: const Text('Join'),
+                    selected: filterType == 'Join',
+                    onSelected: (v) => setState(() => filterType = 'Join'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const Text('Date'),
+              Row(
+                children: [
+                  ChoiceChip(
+                    label: const Text('Within Range'),
+                    selected: isRange,
+                    onSelected: (v) => setState(() { isRange = true; singleDate = null; }),
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: const Text('Select Day'),
+                    selected: !isRange,
+                    onSelected: (v) => setState(() { isRange = false; dateRange = null; }),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (isRange)
+                ListTile(
+                  title: Text(dateRange == null
+                      ? 'Select start and end date'
+                      : '${dateRange!.start.toLocal().toString().split(' ')[0]} - ${dateRange!.end.toLocal().toString().split(' ')[0]}'),
+                  trailing: const Icon(Icons.calendar_today),
+                  onTap: () async {
+                    final picked = await showDateRangePicker(
+                      context: context,
+                      firstDate: today,
+                      lastDate: lastDate,
+                      initialDateRange: dateRange,
+                    );
+                    if (picked != null) {
+                      setState(() => dateRange = picked);
+                    }
+                  },
+                )
+              else
+                ListTile(
+                  title: Text(singleDate == null
+                      ? 'Select a day'
+                      : singleDate!.toLocal().toString().split(' ')[0]),
+                  trailing: const Icon(Icons.calendar_today),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: singleDate ?? today,
+                      firstDate: today,
+                      lastDate: lastDate,
+                    );
+                    if (picked != null) {
+                      setState(() => singleDate = picked);
+                    }
+                  },
+                ),
+              const SizedBox(height: 12),
+              const Text('Sports'),
+              Wrap(
+                spacing: 8,
+                children: widget.sportsList.map((sport) => FilterChip(
+                  label: Text(sport),
+                  selected: selectedSports.contains(sport),
+                  onSelected: (selected) {
+                    setState(() {
+                      if (selected) {
+                        selectedSports.add(sport);
+                      } else {
+                        selectedSports.remove(sport);
+                      }
+                    });
+                  },
+                )).toList(),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF047857),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).pop({
+                          'radius': filterRadius,
+                          'type': filterType,
+                          'singleDate': singleDate,
+                          'dateRange': dateRange,
+                          'isRange': isRange,
+                          'sports': selectedSports,
+                        });
+                      },
+                      child: const Text('Confirm Choice', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        side: const BorderSide(color: Color(0xFF047857)),
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          filterRadius = '3 km';
+                          filterType = 'Book';
+                          singleDate = null;
+                          dateRange = null;
+                          isRange = false;
+                          selectedSports.clear();
+                        });
+                      },
+                      child: const Text('Clear Filters', style: TextStyle(color: Color(0xFF047857), fontWeight: FontWeight.bold, fontSize: 16)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+// All logic is now inside _VenueListScreenState. No code should be outside the class here.
 }

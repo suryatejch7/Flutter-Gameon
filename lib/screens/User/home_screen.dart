@@ -1,8 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_app/utils/constants.dart';
-import 'package:flutter_app/utils/theme.dart';
-import 'package:flutter_app/widgets/user_avatar.dart';
-import 'package:flutter_app/widgets/custom_button.dart';
 import 'package:flutter_app/widgets/quick_action_card.dart';
 
 class HomeScreen extends StatefulWidget {
